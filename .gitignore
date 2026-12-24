@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.ini
+!config.example.ini
+.env
+.env.*
+*.log
+*.lnk
+*.pdf
+*.sql
+!/База данных/Курсовая — MySQL.sql
+.idea/
+.vscode/
+.kivy/

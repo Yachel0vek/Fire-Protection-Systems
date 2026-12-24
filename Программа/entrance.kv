@@ -1,0 +1,137 @@
+#:kivy 2.3.0
+#:import dp kivy.metrics.dp
+
+<Caption@Label>:
+    size_hint_y: None
+    height: dp(24)
+    color: 0.19, 0.25, 0.30, 1
+    font_size: '14sp'
+    halign: 'left'
+    valign: 'middle'
+    text_size: self.size
+
+<Field@TextInput>:
+    size_hint_y: None
+    height: dp(45)
+    multiline: False
+    write_tab: False
+    font_size: '16sp'
+    padding: dp(12), dp(11)
+    foreground_color: 0.10, 0.17, 0.22, 1
+    cursor_color: 0.05, 0.34, 0.37, 1
+    background_normal: ''
+    background_active: ''
+    background_disabled_normal: ''
+    background_color: (0.94, 0.98, 0.98, 1) if self.focus else (0.95, 0.96, 0.97, 1) if self.disabled else (0.97, 0.98, 0.99, 1)
+    canvas.after:
+        Color:
+            rgba: (0.10, 0.46, 0.48, 1) if self.focus else (0.79, 0.84, 0.87, 1)
+        Line:
+            rectangle: self.x, self.y, self.width, self.height
+            width: dp(1)
+
+<Action@Button>:
+    size_hint_y: None
+    height: dp(42)
+    font_size: '15sp'
+    bold: True
+    background_normal: ''
+    background_down: ''
+    background_disabled_normal: ''
+    background_color: 0, 0, 0, 0
+    color: 1, 1, 1, 1
+    disabled_color: 0.92, 0.95, 0.96, 1
+    canvas.before:
+        Color:
+            rgba: (0.49, 0.59, 0.61, 1) if self.disabled else ((0.06, 0.28, 0.31, 1) if self.state == 'down' else (0.05, 0.36, 0.39, 1))
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(7)]
+
+<EntryPanel@BoxLayout>:
+    orientation: 'vertical'
+    size_hint: None, None
+    width: min(self.parent.width - dp(32), dp(468)) if self.parent else dp(468)
+    height: self.minimum_height
+    padding: dp(30), dp(24)
+    spacing: dp(8)
+    canvas.before:
+        Color:
+            rgba: 0.81, 0.86, 0.89, 1
+        RoundedRectangle:
+            pos: self.x - dp(1), self.y - dp(1)
+            size: self.width + dp(2), self.height + dp(2)
+            radius: [dp(12)]
+        Color:
+            rgba: 1, 1, 1, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+
+<Heading@Label>:
+    size_hint_y: None
+    height: self.texture_size[1] + dp(8)
+    text_size: self.width, None
+    color: 0.10, 0.19, 0.24, 1
+    font_size: '24sp'
+    bold: True
+    halign: 'left'
+
+<LoginScreen>:
+    AnchorLayout:
+        EntryPanel:
+            Heading:
+                text: 'Вход в систему'
+            Caption:
+                text: 'Учёт противопожарного оборудования'
+            Caption:
+                text: 'Логин'
+            Field:
+                id: login
+                disabled: root.busy
+                on_text_validate: root.submit() if password.text else setattr(password, 'focus', True)
+            Caption:
+                text: 'Пароль'
+            Field:
+                id: password
+                password: True
+                disabled: root.busy
+                on_text_validate: root.submit()
+            Action:
+                text: 'Войти'
+                disabled: root.busy or not root.connected
+                on_release: root.submit()
+            Label:
+                size_hint_y: None
+                height: max(dp(30), self.texture_size[1] + dp(8))
+                text: root.message
+                text_size: self.width, None
+                halign: 'left'
+                valign: 'middle'
+                font_size: '14sp'
+                color: (0.65, 0.16, 0.20, 1) if root.message_kind == 'error' else ((0.03, 0.39, 0.30, 1) if root.message_kind == 'success' else (0.25, 0.34, 0.40, 1))
+            Button:
+                text: 'Повторить подключение'
+                size_hint_y: None
+                height: dp(35) if not root.connected and not root.busy else 0
+                opacity: 1 if self.height else 0
+                disabled: not self.height
+                font_size: '14sp'
+                color: 0.05, 0.36, 0.39, 1
+                background_normal: ''
+                background_color: 0.88, 0.94, 0.95, 1
+                on_release: root.check_database()
+
+ScreenManager:
+    canvas.before:
+        Color:
+            rgba: 0.93, 0.95, 0.96, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    LoginScreen:
+        name: 'login'
+    WorkspaceScreen:
+        name: 'session'
