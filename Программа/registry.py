@@ -86,7 +86,11 @@ def load_registry(session: UserSession) -> Registry:
             JOIN building AS b ON b.building_id = f.building_id
             LEFT JOIN equipment_model AS m ON m.model_id = s.model_id
             LEFT JOIN maintenance_control AS d ON d.spz_id = s.spz_id
-            LEFT JOIN (SELECT spz_id, MAX(performed_date) AS last_date FROM maintenance_record GROUP BY spz_id) AS h
+            LEFT JOIN (SELECT spz_id, MAX(performed_date) AS last_date FROM maintenance_record
+                JOIN work_type AS wt USING (work_type_id)
+                JOIN maintenance_result AS mr USING (result_id)
+                WHERE wt.name = 'Плановое ТО' AND mr.name = 'Выполнено'
+                GROUP BY spz_id) AS h
                   ON h.spz_id = s.spz_id
             WHERE visible.user_id = %s
             ORDER BY s.inventory_number, s.spz_id

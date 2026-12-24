@@ -232,7 +232,11 @@ CREATE VIEW equipment_location AS SELECT s.spz_id, b.building_id, t.organization
 
 CREATE VIEW visible_equipment AS SELECT u.user_id, l.spz_id, l.organization_id FROM user_account u CROSS JOIN equipment_location l WHERE u.state_id=1 AND (u.role_id IN (1,2) OR (u.organization_id=l.organization_id AND (u.role_id=3 OR (u.role_id=4 AND EXISTS (SELECT 1 FROM building_assignment a WHERE a.building_id=l.building_id AND a.engineer_id=u.user_id)))));
 
-CREATE VIEW maintenance_base AS SELECT s.spz_id, s.status_id, s.maintenance_period_months, CASE WHEN m.last_date > COALESCE(s.initial_last_maintenance_date,s.commissioning_date) THEN m.last_date ELSE COALESCE(s.initial_last_maintenance_date,s.commissioning_date) END AS base_date FROM fire_system s LEFT JOIN (SELECT spz_id, MAX(performed_date) AS last_date FROM maintenance_record GROUP BY spz_id) m ON m.spz_id=s.spz_id;
+CREATE VIEW maintenance_base AS SELECT s.spz_id, s.status_id, s.maintenance_period_months, CASE WHEN m.last_date > COALESCE(s.initial_last_maintenance_date,s.commissioning_date) THEN m.last_date ELSE COALESCE(s.initial_last_maintenance_date,s.commissioning_date) END AS base_date FROM fire_system s LEFT JOIN (SELECT spz_id, MAX(performed_date) AS last_date FROM maintenance_record
+                JOIN work_type AS wt USING (work_type_id)
+                JOIN maintenance_result AS mr USING (result_id)
+                WHERE wt.name = 'Плановое ТО' AND mr.name = 'Выполнено'
+                GROUP BY spz_id) m ON m.spz_id=s.spz_id;
 
 CREATE VIEW maintenance_due AS SELECT spz_id, status_id, DATE_ADD(base_date, INTERVAL maintenance_period_months MONTH) AS due_date FROM maintenance_base;
 
